@@ -1,6 +1,4 @@
 #include <ncurses.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "card.h"
@@ -71,7 +69,7 @@ void draw_card(struct card *card) {
   } else {
     draw_back(card);
   }
-  wrefresh(card->frame->window);
+  wnoutrefresh(card->frame->window);
 }
 
 void draw_stack(struct stack *stack) {
@@ -84,7 +82,7 @@ void draw_stack(struct stack *stack) {
         mvwprintw(stack->card->frame->window, 2, 3, "X");
       }
     }
-    wrefresh(stack->card->frame->window);
+    wnoutrefresh(stack->card->frame->window);
   } else {
     if (maneuvre_stack(stack)) {
       struct stack *stack_reversed_stack = stack_reverse(stack);
@@ -123,7 +121,7 @@ void draw_cursor(struct cursor *cursor) {
 void erase_card(struct card *card) {
   werase(card->frame->window);
   wbkgd(card->frame->window, WHITE_ON_GREEN);
-  wrefresh(card->frame->window);
+  wnoutrefresh(card->frame->window);
 }
 
 void erase_stack(struct stack *stack) {
@@ -138,5 +136,5 @@ void erase_stack(struct stack *stack) {
 
 void erase_cursor(struct cursor *cursor) {
   wdelch(cursor->window);
-  wrefresh(cursor->window);
+  wnoutrefresh(cursor->window);
 }

@@ -218,6 +218,7 @@ void game_init(struct game *game, int passes_through_deck,
 
   draw_cursor(cursor);
   draw_deck(deck);
+  doupdate();
 
   game->passes_through_deck_left = passes_through_deck;
 }

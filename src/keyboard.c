@@ -117,6 +117,7 @@ static void handle_card_movement(struct cursor *cursor) {
               erase_stack(*origin);
               card_mark(i->next->card);
               draw_stack(*origin);
+              refresh();
               break;
             }
           }
@@ -130,6 +131,7 @@ static void handle_card_movement(struct cursor *cursor) {
               erase_stack(*origin);
               card_mark(i->next->card);
               draw_stack(*origin);
+              refresh();
             }
           }
         }
@@ -142,6 +144,7 @@ static void handle_card_movement(struct cursor *cursor) {
                 erase_stack(*origin);
                 card_unmark(i->card);
                 draw_stack(*origin);
+                refresh();
                 break;
               }
             } else {
@@ -149,6 +152,7 @@ static void handle_card_movement(struct cursor *cursor) {
                 erase_stack(*origin);
                 card_unmark(i->card);
                 draw_stack(*origin);
+                refresh();
                 break;
               }
             }
@@ -161,6 +165,7 @@ static void handle_card_movement(struct cursor *cursor) {
           unmark_cards(*origin);
           card_mark((*origin)->card);
           draw_stack(*origin);
+          refresh();
         }
         break;
 
@@ -197,10 +202,15 @@ static void handle_card_movement(struct cursor *cursor) {
           /* If they only had one card selected... */
           if (*origin == *destination && ((maneuvre_stack(*origin)  && _marked_cards_count == 1) || waste_pile_stack(*origin))) {
             /* see if we can automatically move card to foundation */
-            for (int i = 0; i <= 3; ++i) {
-              destination = (&(deck->foundation[i]));
-              if (valid_move(*origin, *destination)) {
+            for (struct stack **f = deck->foundation; f <= deck->foundation + 3;
+                 ++f) {
+              if (valid_move(*origin, *f)) {
+                destination = f;
                 move_card(origin, destination);
+                if (!waste_pile_stack(*origin)) {
+                  erase_cursor(cursor);
+                  cursor->y -= 2;
+                }
                 break;
               }
             }
@@ -317,6 +327,7 @@ void keyboard_event(int key) {
           handle_card_movement(cursor);
         }
       }
+      doupdate();
       break;
     case KEY_ESCAPE:
       if (repeat > 1) {
