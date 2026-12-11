@@ -10,12 +10,23 @@
 #include "gui.h"
 #include "common.h"
 
+static unsigned repeat = 1;
+
+static void draw_repeat(void) {
+  if (repeat > 1) {
+    mvprintw(27, 56, "%d", repeat);
+  } else {
+    mvprintw(27, 56, " ");
+  }
+}
+
 static void handle_term_resize(void) {
   clear();
   refresh();
   if (term_size_ok()) {
     draw_deck(deck);
     draw_cursor(cursor);
+    draw_repeat();
   } else {
     mvprintw(1, 1, SMALL_TERM_MSG);
   }
@@ -71,6 +82,18 @@ static void handle_card_movement(struct cursor *cursor) {
     }
     if (term_size_ok()) {
       switch (key) {
+      case '1':
+      case '2':
+      case '3':
+      case '4':
+      case '5':
+      case '6':
+      case '7':
+      case '8':
+      case '9':
+        repeat = key - '0';
+        draw_repeat();
+        break;
       case 'h':
       case 'j':
       case 'k':
@@ -80,8 +103,11 @@ static void handle_card_movement(struct cursor *cursor) {
       case KEY_UP:
       case KEY_RIGHT:
         erase_cursor(cursor);
-        cursor_move(cursor, cursor_direction(key));
+        while (repeat--)
+          cursor_move(cursor, cursor_direction(key));
+        repeat = 1;
         draw_cursor(cursor);
+        draw_repeat();
         break;
       case 'm':
         if (origin == cursor_stack(cursor) && maneuvre_stack(*origin)) {
@@ -191,6 +217,11 @@ static void handle_card_movement(struct cursor *cursor) {
         draw_cursor(cursor);
         return;
       case KEY_ESCAPE:
+        if (repeat > 1) {
+          repeat = 1;
+          draw_repeat();
+          break;
+        }
         if (cursor_stack(cursor) == origin && maneuvre_stack(*origin)) {
           erase_cursor(cursor);
           cursor->y--;
@@ -228,6 +259,18 @@ void keyboard_event(int key) {
   }
   if (term_size_ok()) {
     switch (key) {
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+      repeat = key - '0';
+      draw_repeat();
+      break;
     case 'h':
     case 'j':
     case 'k':
@@ -237,8 +280,11 @@ void keyboard_event(int key) {
     case KEY_UP:
     case KEY_RIGHT:
       erase_cursor(cursor);
-      cursor_move(cursor, cursor_direction(key));
+      while (repeat--)
+        cursor_move(cursor, cursor_direction(key));
+      repeat = 1;
       draw_cursor(cursor);
+      draw_repeat();
       break;
     case KEY_SPACEBAR:
       if (cursor_on_stock(cursor)) {
@@ -270,6 +316,12 @@ void keyboard_event(int key) {
         } else {
           handle_card_movement(cursor);
         }
+      }
+      break;
+    case KEY_ESCAPE:
+      if (repeat > 1) {
+        repeat = 1;
+        draw_repeat();
       }
       break;
     case KEY_RESIZE:

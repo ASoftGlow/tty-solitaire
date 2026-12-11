@@ -1,4 +1,3 @@
-#include <errno.h>
 #include <getopt.h>
 #include <libgen.h>
 #include <locale.h>
@@ -51,7 +50,6 @@ int main(int argc, char *argv[]) {
       exit(0);
     case 0:
       /* If this option set a "no_argument" flag, do nothing else now. */
-      printf("options[option_index].name: %s\n", options[option_index].name);
       if (options[option_index].flag != 0)
         break;
     default:
@@ -131,11 +129,12 @@ int main(int argc, char *argv[]) {
 
 void draw_greeting(void) {
   mvprintw(8, 26, "Welcome to tty-solitaire.");
-  mvprintw(10, 21, "Move with the arrow keys or <hjkl>.");
-  mvprintw(12, 18, "Use the space bar to select and place cards.");
-  mvprintw(14, 13, "After selecting a card you can use <m> to select more");
-  mvprintw(15, 12, "and <n> to select fewer. Press <Shift+M> to select all.");
-  mvprintw(17, 19, "Press the space bar to play or q to quit.");
+  mvprintw(10, 20, "Move with the arrow keys or <hjkl> and");
+  mvprintw(11, 20, "queue repeated movements with numbers.");
+  mvprintw(13, 18, "Use the space bar to select and place cards.");
+  mvprintw(15, 13, "After selecting a card you can use <m> to select more");
+  mvprintw(16, 12, "and <n> to select fewer. Press <Shift+M> to select all.");
+  mvprintw(18, 19, "Press the space bar to play or q to quit.");
 }
 
 void usage(const char *program_name) {
